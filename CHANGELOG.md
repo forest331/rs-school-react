@@ -48,3 +48,11 @@
 - **Concepts explained:** Different UI concepts can have distinct types even when they share some fields; saved data still follows the required `SavedLocation` shape.
 - **TODO:** Sketch props for `SearchBar`, `WeatherCard`, `SavedLocations`, and `SavedLocationItem`; choose fixture cases for loading/error/empty states.
   св
+
+## 2026-12-10 — Assigning UI state responsibilities
+
+- **Did:** Clarified component contracts for successful search results and loading/error presentation; no application code changed.
+- **Options considered:** Pass units separately to `WeatherCard` or derive them from `result`; render search loading/error in the card or in `App`; determine saved-item states from separate props or `location.status`.
+- **Decision & justification:** `WeatherCard` uses `result.units` and only renders a successful result; `App` owns search loading/error UI; `SavedLocationItem` renders loading/error from `location.status`.
+- **Concepts explained:** Keeping state presentation with the component that owns the state avoids duplicating props and responsibilities.
+- **TODO:** Choose which concrete examples and status cases to include in `src/mocks.ts`.
