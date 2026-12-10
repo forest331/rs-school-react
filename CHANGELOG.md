@@ -31,3 +31,20 @@
 - **Decision & justification:** Preserve the last successful weather and show the error alongside it, so users retain useful data when refreshing fails; this is supported by the optional `weather` field coexisting with `error` and `status`.
 - **Concepts explained:** A failed refresh does not necessarily invalidate the last successful response.
 - **TODO:** Define action payload types and reducer transitions; coordinate effect cleanup for stale requests.
+
+## 2026-12-10 — Starting with UI and typed mock data
+
+- **Did:** Changed the work sequence to build the UI with fake data before implementing application logic; no application code changed.
+- **Options considered:** Begin with UI structure and fixtures, or start with state/fetch logic and build UI around it. For mock placement, considered shared fixtures, demo data near the screen, or local test mocks. Weighed visual clarity, JSX cleanliness, shared typing, and reuse.
+- **Decision & justification:** Start with the UI because seeing the visual structure makes it easier to work on the logic afterward. Keep mocks in one shared typed fixtures file so JSX stays clean and mocks use the same `SavedLocation` types as real data.
+- **Concepts explained:** A typed fixture matching the eventual data contract lets presentational components be developed independently of the network layer.
+- **TODO:** Sketch component props and decide which UI states to include in the first mock-driven pass.
+
+## 2026-12-10 — Separating search result from saved location
+
+- **Did:** Chose a separate `SearchResult` data shape for the current search result; no application code changed.
+- **Options considered:** Model the current result with a separate type or temporarily represent it as a `SavedLocation` with `status: success`. Weighed whether it has an `id` before saving, whether it needs saved-item lifecycle/actions, and what data the result card needs.
+- **Decision & justification:** Use a separate `SearchResult`, because the result has no `id` until saved and does not need saved-location lifecycle/actions; keeping the entities distinct avoids unnecessary props in `WeatherCard`.
+- **Concepts explained:** Different UI concepts can have distinct types even when they share some fields; saved data still follows the required `SavedLocation` shape.
+- **TODO:** Sketch props for `SearchBar`, `WeatherCard`, `SavedLocations`, and `SavedLocationItem`; choose fixture cases for loading/error/empty states.
+  св
