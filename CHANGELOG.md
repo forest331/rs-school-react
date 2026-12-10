@@ -64,3 +64,11 @@
 - **Decision & justification:** Include each state so the UI can be styled and checked for loading indicators and errors before implementing real requests.
 - **Concepts explained:** Typed fixtures let the UI consume the same data contracts used by the eventual application state.
 - **TODO:** Begin laying out the components using these fixtures.
+
+## 2026-12-10 — Wiring SearchBar into App
+
+- **Did:** Verified that `SearchBar` is rendered by `App` with controlled `query` and `units` props and callback handlers; `handleSearch` remains a temporary placeholder.
+- **Options considered:** Keep search state in `SearchBar` or own it in `App` and pass values and handlers down. Weighed which component coordinates search behavior and which parts of the UI need the state. Reading: `docs/hooks.md` → _Basic Hooks_ (`useState`).
+- **Decision & justification:** Keep the controlled search state in `App` so it can coordinate the search and pass the current values to `SearchBar`.
+- **Concepts explained:** A controlled child component displays parent-owned state and reports user changes through callbacks.
+- **TODO:** Replace the placeholder submit handler with the planned search behavior when implementing fetching.
