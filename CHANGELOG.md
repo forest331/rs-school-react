@@ -56,3 +56,11 @@
 - **Decision & justification:** `WeatherCard` uses `result.units` and only renders a successful result; `App` owns search loading/error UI; `SavedLocationItem` renders loading/error from `location.status`.
 - **Concepts explained:** Keeping state presentation with the component that owns the state avoids duplicating props and responsibilities.
 - **TODO:** Choose which concrete examples and status cases to include in `src/mocks.ts`.
+
+## 2026-12-10 — Completing typed UI fixtures
+
+- **Did:** Reviewed the student's `src/mocks.ts`; confirmed the search result and saved-location fixtures match the shared types and cover the required UI states.
+- **Options considered:** Fixtures limited to successful data or fixtures spanning idle/loading/success/error for saved locations and search status. Weighed whether the UI could be styled for each state before the real fetch logic exists.
+- **Decision & justification:** Include each state so the UI can be styled and checked for loading indicators and errors before implementing real requests.
+- **Concepts explained:** Typed fixtures let the UI consume the same data contracts used by the eventual application state.
+- **TODO:** Begin laying out the components using these fixtures.

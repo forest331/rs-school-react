@@ -1,4 +1,4 @@
-import type { SearchResult, SavedLocation } from './types';
+import type { SearchResult, SavedLocation, Status } from './types';
 
 export const mockSearchResult: SearchResult = {
   name: 'New York',
@@ -59,11 +59,6 @@ export const mockSavedLocations: SavedLocation[] = [
     latitude: 29.7604,
     longitude: -95.3698,
     units: 'metric',
-    weather: {
-      tempC: 28,
-      code: 0,
-      fetchedAt: 1718000000000,
-    },
     status: 'idle',
   },
   {
@@ -72,11 +67,18 @@ export const mockSavedLocations: SavedLocation[] = [
     latitude: 33.4484,
     longitude: -112.074,
     units: 'metric',
-    weather: {
-      tempC: 35,
-      code: 0,
-      fetchedAt: 1718000000000,
-    },
     status: 'error',
   },
 ];
+
+export type SearchStatusFixture = {
+  status: Status;
+  error?: string;
+};
+
+export const mockSearchStatus: Record<Status, SearchStatusFixture> = {
+  idle: { status: 'idle' },
+  loading: { status: 'loading' },
+  success: { status: 'success' },
+  error: { status: 'error', error: 'Failed to fetch weather data' },
+};
