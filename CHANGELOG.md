@@ -80,3 +80,11 @@
 - **Decision & justification:** Use whole-number temperatures because they are quicker and easier to read; show descriptions so users do not need to look up numeric codes; disable the button after saving to give clear feedback.
 - **Concepts explained:** Convert the stored Celsius temperature for imperial display; use a fallback description for unmapped weather codes.
 - **TODO:** Plan and implement the next UI component.
+
+## 2026-12-11 — Planning SavedLocationItem
+
+- **Did:** Planned the `SavedLocationItem` presentation and selected refresh-button behavior; no component code changed.
+- **Options considered:** Disable refresh while an item is loading or allow repeated refresh actions and handle duplicate/in-flight requests in the parent. Weighed straightforward duplicate prevention against allowing another action during a request. Reading: `docs/TASK.md` → Features 4 and 6; `docs/hooks.md` → `useEffect` cleanup.
+- **Decision & justification:** Disable refresh while `location.status === 'loading'` because it is the simplest way to prevent duplicate requests.
+- **Concepts explained:** The item presents lifecycle state and invokes callbacks; request work and collection updates remain outside it.
+- **TODO:** Implement `SavedLocationItem`, then review the component and run targeted checks.
