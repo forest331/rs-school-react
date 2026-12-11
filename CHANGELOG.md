@@ -72,3 +72,11 @@
 - **Decision & justification:** Keep the controlled search state in `App` so it can coordinate the search and pass the current values to `SearchBar`.
 - **Concepts explained:** A controlled child component displays parent-owned state and reports user changes through callbacks.
 - **TODO:** Replace the placeholder submit handler with the planned search behavior when implementing fetching.
+
+## 2026-12-11 — Building WeatherCard
+
+- **Did:** Implemented `WeatherCard` for a successful search result and wired it into `App` with mock data. Verified with `pnpm build` and `pnpm lint`.
+- **Options considered:** Round the displayed temperature to a whole number or show decimal precision; display weather codes numerically or as descriptions; leave the save button active or disable it when saved.
+- **Decision & justification:** Use whole-number temperatures because they are quicker and easier to read; show descriptions so users do not need to look up numeric codes; disable the button after saving to give clear feedback.
+- **Concepts explained:** Convert the stored Celsius temperature for imperial display; use a fallback description for unmapped weather codes.
+- **TODO:** Plan and implement the next UI component.

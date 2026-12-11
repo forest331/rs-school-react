@@ -1,15 +1,9 @@
 import { SearchBar } from './components/SearchBar';
 import { useState } from 'react';
 import type { Units } from './types';
+import { WeatherCard } from './components/WeatherCard';
+import { mockSearchResult } from './mocks';
 
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
 export function App() {
   const [query, setQuery] = useState('');
   const [units, setUnits] = useState<Units>('metric');
@@ -27,6 +21,11 @@ export function App() {
         units={units}
         onUnitsChange={setUnits}
         onSubmit={handleSearch}
+      />
+      <WeatherCard
+        result={mockSearchResult}
+        isSaved={false}
+        onSave={() => console.log('Saving weather data')}
       />
       <p>
         Open <code>TASK.md</code> for the requirements, then work through them with your AI
