@@ -26,6 +26,11 @@ export interface SavedLocation {
   error?: string;
 }
 
+export interface WeatherDetailsProps {
+  weather: WeatherData;
+  units: Units;
+}
+
 export interface SavedLocationsProps {
   locations: SavedLocation[];
   onRefresh: (id: string) => void;

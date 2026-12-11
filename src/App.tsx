@@ -2,7 +2,8 @@ import { SearchBar } from './components/SearchBar';
 import { useState } from 'react';
 import type { Units } from './types';
 import { WeatherCard } from './components/WeatherCard';
-import { mockSearchResult } from './mocks';
+import { mockSavedLocations, mockSearchResult } from './mocks';
+import { SavedLocations } from './components/SavedLocations';
 
 export function App() {
   const [query, setQuery] = useState('');
@@ -27,11 +28,11 @@ export function App() {
         isSaved={false}
         onSave={() => console.log('Saving weather data')}
       />
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <SavedLocations
+        locations={mockSavedLocations}
+        onRefresh={() => console.log('refresh')}
+        onDelete={() => console.log('Delete')}
+      />
     </main>
   );
 }

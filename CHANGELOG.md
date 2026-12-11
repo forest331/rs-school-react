@@ -88,3 +88,11 @@
 - **Decision & justification:** Disable refresh while `location.status === 'loading'` because it is the simplest way to prevent duplicate requests.
 - **Concepts explained:** The item presents lifecycle state and invokes callbacks; request work and collection updates remain outside it.
 - **TODO:** Implement `SavedLocationItem`, then review the component and run targeted checks.
+
+## 2026-12-11 — Reviewing SavedLocationItem and extracting WeatherDetails
+
+- **Did:** Reviewed `SavedLocationItem`, `WeatherCard`, and the shared weather utilities. TypeScript build, lint, and tests passed. The current `App.tsx` does not mount `SavedLocationItem`, so its visual integration there remains to be checked.
+- **Options considered:** Keep repeated weather presentation in each parent, extract a component receiving preformatted strings, or extract one receiving `WeatherData` and `Units` and applying shared formatting. Weighed visual consistency, prop simplicity, and whether the duplication already justified extraction.
+- **Decision & justification:** Extract `WeatherDetails` with `weather` and `units` props; use the existing utility functions inside it. This keeps weather presentation consistent, gives parents a simple contract without formatting knowledge, and addresses duplication already present in two components.
+- **Concepts explained:** A shared presentational component can own both the rendering and the formatting needed to keep repeated UI consistent.
+- **TODO:** Implement `WeatherDetails`, use it in both weather cards, and mount `SavedLocationItem` in `App` for visual checking.
