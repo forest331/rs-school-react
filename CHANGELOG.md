@@ -96,3 +96,11 @@
 - **Decision & justification:** Extract `WeatherDetails` with `weather` and `units` props; use the existing utility functions inside it. This keeps weather presentation consistent, gives parents a simple contract without formatting knowledge, and addresses duplication already present in two components.
 - **Concepts explained:** A shared presentational component can own both the rendering and the formatting needed to keep repeated UI consistent.
 - **TODO:** Implement `WeatherDetails`, use it in both weather cards, and mount `SavedLocationItem` in `App` for visual checking.
+
+## 2026-12-12 — Choosing Tailwind CSS v4
+
+- **Did:** Student installed and connected Tailwind CSS v4 to the project; no code or configuration changes made by the assistant.
+- **Options considered:** Regular CSS, CSS Modules, or Tailwind CSS. Considered the learning opportunity, popularity of the tool, readability, and project styling needs.
+- **Decision & justification:** Use Tailwind CSS v4 because the student wants to learn it and considers it a widely used styling tool.
+- **Concepts explained:** None.
+- **TODO:** Apply Tailwind utilities to the UI and check responsive layouts.
