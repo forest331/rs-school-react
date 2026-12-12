@@ -6,7 +6,7 @@ export const SavedLocations = ({ locations, onRefresh, onDelete }: SavedLocation
     return <p>No saved locations yet</p>;
   }
   return (
-    <ul>
+    <ul className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch list-none p-0 m-0">
       {locations.map((location) => (
         <SavedLocationItem
           key={location.id}
