@@ -128,3 +128,19 @@
 - **Decision & justification:** The reducer uses immutable updates, ignores duplicate `ADD_LOCATION`, clears errors on refetch/success, and preserves cached weather on failure. Keep the existing intended transitions; tighten no-op reference preservation if desired and add reducer tests before the reducer is considered fully verified.
 - **Concepts explained:** `map`/`filter` avoid mutating the original array; returning the original array for a no-op also avoids unnecessary reference changes and rerenders.
 - **TODO:** Add focused reducer tests; begin the Open-Meteo client plan, including how API temperature units map to the canonical `WeatherData.tempC`.
+
+## 2026-12-13 — Choosing canonical Celsius API data
+
+- **Did:** Selected the temperature-unit policy for the Open-Meteo client; no API code changed.
+- **Options considered:** Request Celsius consistently and format for the selected display units, or request the selected API unit and normalize it back into the stored temperature format. Weighed a single canonical data shape against conversion work and display-unit switching.
+- **Decision & justification:** Always request Celsius because `WeatherData` stores `tempC`, and `utils.ts` already converts it for display; this avoids extra conversions and lets the UI switch units without another API request.
+- **Concepts explained:** Keep API/domain data in one canonical unit and perform display conversion at the presentation boundary.
+- **TODO:** Choose the API client function boundary and request orchestration, then implement the Open-Meteo client with abort support and mocked tests.
+
+## 2026-12-13 — Choosing Open-Meteo client boundaries
+
+- **Did:** Selected separate geocoding and current-weather API functions; no API code changed.
+- **Options considered:** Expose independent `geocodeCity` and `fetchCurrentWeather` functions, or combine city lookup and forecast into a `searchWeather` function while retaining a coordinate-based refetch function. Weighed separation of responsibilities, test isolation, and reuse for saved-location refetches.
+- **Decision & justification:** Use separate functions because each can be mocked and tested independently, and separating them avoids duplicating geocoding logic for saved-location refetches.
+- **Concepts explained:** City search first resolves coordinates; saved-location refetch can use stored coordinates directly for the weather request.
+- **TODO:** Implement typed Open-Meteo response parsing, Celsius normalization, HTTP/no-result errors, `AbortSignal` support, and mocked tests.
