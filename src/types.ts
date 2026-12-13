@@ -57,3 +57,33 @@ export interface WeatherCardProps {
   isSaved: boolean;
   onSave: () => void;
 }
+
+export interface AddLocationAction {
+  type: 'ADD_LOCATION';
+  payload: SavedLocation;
+}
+
+export interface RemoveLocationAction {
+  type: 'REMOVE_LOCATION';
+  payload: { id: string };
+}
+
+export interface FetchStartedAction {
+  type: 'FETCH_STARTED';
+  payload: { id: string };
+}
+export interface FetchSucceededAction {
+  type: 'FETCH_SUCCEEDED';
+  payload: { id: string; weather: WeatherData };
+}
+export interface FetchFailedAction {
+  type: 'FETCH_FAILED';
+  payload: { id: string; error: string };
+}
+
+export type Action =
+  | AddLocationAction
+  | RemoveLocationAction
+  | FetchStartedAction
+  | FetchSucceededAction
+  | FetchFailedAction;

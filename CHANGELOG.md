@@ -104,3 +104,27 @@
 - **Decision & justification:** Use Tailwind CSS v4 because the student wants to learn it and considers it a widely used styling tool.
 - **Concepts explained:** None.
 - **TODO:** Apply Tailwind utilities to the UI and check responsive layouts.
+
+## 2026-12-12 — Styling the Weather Dashboard UI
+
+- **Did:** Reviewed the Tailwind styling across the search form, current-weather card, and saved-locations list. Verified Tailwind's Vite plugin and stylesheet import; `pnpm build`, `pnpm lint`, and `pnpm format` passed.
+- **Options considered:** Retain the current responsive card/form layout and refine accessibility and sizing details; no styling approach change was needed.
+- **Decision & justification:** Continue with Tailwind CSS v4, as previously selected, and refine the search input sizing and visible keyboard focus before considering the styling pass complete.
+- **Concepts explained:** Flex sizing applies to direct flex children; removing an input outline should be paired with a visible focus treatment.
+- **TODO:** Check the search form at narrow widths and add a clear keyboard-focus style; then continue with the reducer plan.
+
+## 2026-12-12 — Defining reducer action payloads and duplicate handling
+
+- **Did:** Chose the discriminated-union action payload shape and duplicate-add policy for the saved-locations reducer; no reducer code changed.
+- **Options considered:** Put action-specific data directly beside `type` or group it under `payload`; ignore a repeated location id, replace the existing entry, or rely on the caller to prevent duplicate dispatches. Weighed dispatch readability, grouping related data, and reducer-level data integrity.
+- **Decision & justification:** Use a consistent `{ type, payload }` shape because it makes dispatch calls uniform and groups related values such as `id` and `weather`. Ignore `ADD_LOCATION` when the id already exists because the reducer should protect state from duplicate clicks or UI bugs.
+- **Concepts explained:** A discriminated union narrows the payload according to the action's literal `type`; returning the existing array for a duplicate is a valid no-op.
+- **TODO:** Implement and test the typed actions and immutable reducer transitions.
+
+## 2026-12-13 — Reviewing the saved-locations reducer
+
+- **Did:** Reviewed the student's reducer and action union. `pnpm build` and `pnpm lint` passed. `pnpm test` passed, but the suite currently contains only the App smoke test, not reducer-specific tests.
+- **Options considered:** Treat no-match fetch/remove operations as new arrays with unchanged contents or preserve the original array reference when the action has no effect. Also considered adding focused reducer tests for every action and key edge cases.
+- **Decision & justification:** The reducer uses immutable updates, ignores duplicate `ADD_LOCATION`, clears errors on refetch/success, and preserves cached weather on failure. Keep the existing intended transitions; tighten no-op reference preservation if desired and add reducer tests before the reducer is considered fully verified.
+- **Concepts explained:** `map`/`filter` avoid mutating the original array; returning the original array for a no-op also avoids unnecessary reference changes and rerenders.
+- **TODO:** Add focused reducer tests; begin the Open-Meteo client plan, including how API temperature units map to the canonical `WeatherData.tempC`.
