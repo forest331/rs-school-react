@@ -1,4 +1,4 @@
-import type { Units } from './types';
+import type { SavedLocation, SearchResult, Units } from './types';
 
 export const WeatherCodeToDescription: Record<number, string> = {
   0: 'Clear sky ☀️',
@@ -13,3 +13,20 @@ export function formatTemperature(tempC: number, units: Units): string {
 export function getWeatherDescription(code: number): string {
   return WeatherCodeToDescription[code] ?? 'Unknown';
 }
+
+export const makeId = (latitude: number, longitude: number) => {
+  return `${latitude.toFixed(4)}:${longitude.toFixed(4)}`;
+};
+
+export const toSavedLocation = (result: SearchResult): SavedLocation => {
+  const { name, latitude, longitude, units, weather } = result;
+  return {
+    id: makeId(latitude, longitude),
+    name,
+    latitude,
+    longitude,
+    units,
+    weather,
+    status: 'success',
+  };
+};
