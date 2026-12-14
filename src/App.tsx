@@ -1,13 +1,18 @@
-import { SearchBar } from './components/SearchBar';
 import { useState } from 'react';
 import type { Units } from './types';
+import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
-import { mockSavedLocations, mockSearchResult } from './mocks';
 import { SavedLocations } from './components/SavedLocations';
+import { StorageError } from './components/StorageError';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import { mockSearchResult } from './mocks';
 
 export function App() {
   const [query, setQuery] = useState('');
   const [units, setUnits] = useState<Units>('metric');
+
+  const { locations, storageError, addLocation, removeLocation, refreshLocation, isLocationSaved } =
+    useSavedLocations();
 
   const handleSearch = () => {
     console.log(`Searching for ${query} with units ${units}`);
@@ -16,7 +21,7 @@ export function App() {
   return (
     <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 text-slate-900">
       <h1 className="text-3xl font-extrabold text-slate-800 text-center mb-8 tracking-tight">
-        Weather Dashboard — start here
+        Weather Dashboard
       </h1>
       <SearchBar
         query={query}
@@ -27,14 +32,11 @@ export function App() {
       />
       <WeatherCard
         result={mockSearchResult}
-        isSaved={false}
-        onSave={() => console.log('Saving weather data')}
+        isSaved={isLocationSaved(mockSearchResult)}
+        onSave={() => addLocation(mockSearchResult)}
       />
-      <SavedLocations
-        locations={mockSavedLocations}
-        onRefresh={() => console.log('refresh')}
-        onDelete={() => console.log('Delete')}
-      />
+      <StorageError storageError={storageError} />
+      <SavedLocations locations={locations} onRefresh={refreshLocation} onDelete={removeLocation} />
     </main>
   );
 }
