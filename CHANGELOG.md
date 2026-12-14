@@ -184,3 +184,35 @@
 - **Decision & justification:** Do not auto-repair on mount and do not write `initialValue` when the key is absent, to avoid unnecessary storage writes. Treat `key` as stable for the hook instance. Keep the error visible until a successful explicit write, which clears it.
 - **Concepts explained:** The custom setter persists updates synchronously; it can keep the React value usable when storage writes fail.
 - **TODO:** Add focused hook tests at the end if time permits; integrate persisted saved locations with the reducer in `App.tsx`.
+
+## 2026-12-14 — Revising reducer and persistence composition
+
+- **Did:** Reconsidered how saved-location updates should use the reducer and persistence hook; no `App.tsx` code changed.
+- **Options considered:** Keep React `useReducer` as canonical state and mirror it through `useLocalStorage`, or use `useLocalStorage` as the sole state source and apply the pure reducer inside its functional setter.
+- **Decision & justification:** Use `useLocalStorage` as the single state source and apply the pure reducer in its functional updater. This avoids mirrored state and synchronization complexity; the reducer logic remains pure, while the React `useReducer` hook is intentionally not used directly.
+- **Concepts explained:** A pure reducer function can compute next state independently of which React state setter invokes it.
+- **TODO:** In `App.tsx`, connect persisted saved locations to add/delete/refresh callbacks and verify reload behavior; keep city search on mock data until a separate step.
+
+## 2026-12-14 — Scoping App persistence integration
+
+- **Did:** Chose the next implementation slice for `App.tsx`; no application code changed.
+- **Options considered:** Integrate persisted saved locations and their controls first, or also connect city search to the Open-Meteo API in the same step. Weighed isolating reducer/storage debugging from request/effect behavior.
+- **Decision & justification:** First connect persisted saved locations and test add/delete/refresh plus reload behavior; keep search on mock data and integrate search API separately.
+- **Concepts explained:** Smaller vertical slices make it easier to isolate persistence/reducer issues from asynchronous search effects.
+- **TODO:** Clarify how the Refresh action will work in this slice, then implement the App integration.
+
+## 2026-12-14 — Finalizing App persistence slice
+
+- **Did:** Selected temporary refresh behavior and saved-location id generation for the `App.tsx` integration; no application code changed.
+- **Options considered:** Keep refresh reducer-only for this slice or connect `fetchCurrentWeather` through an effect; generate unique ids or derive ids from rounded coordinates. Weighed a narrow persistence/reducer check against full refetch behavior, and duplicate prevention against location identity.
+- **Decision & justification:** Keep Refresh as a temporary callback that dispatches `FETCH_STARTED` only; implement the real coordinate fetch and effect cleanup in a later step so persistence/reducer can be checked independently. Derive ids from coordinates rounded to four decimal places so the same coordinates deduplicate while same-named places at different coordinates remain distinct.
+- **Concepts explained:** A deterministic id allows the reducer's existing duplicate-id guard to prevent repeat additions.
+- **TODO:** Implement `App.tsx` integration; note the temporary refresh will remain in loading until real refetch handling is added.
+
+## 2026-12-14 — Extracting useSavedLocations
+
+- **Did:** Chose to extract the saved-location storage/reducer/actions into a custom hook; no code changed.
+- **Options considered:** Extract the stateful collection logic into `useSavedLocations`, move a large UI section into a presentational component, or split both logic and view. Weighed domain cohesion, isolated hook testing, and extra abstraction.
+- **Decision & justification:** Use `useSavedLocations` for storage, reducer updates, add/delete/refresh actions, and saved-state lookup because this is a cohesive domain independent of the search form. Keep `query` and `units` in `App`; the student expects to test the hook independently with `renderHook`.
+- **Concepts explained:** A custom hook can expose state and domain callbacks while leaving rendering to the component.
+- **TODO:** Define hook inputs/return contract and extract the saved-location logic from `App`.
