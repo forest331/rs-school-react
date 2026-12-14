@@ -152,3 +152,35 @@
 - **Decision & justification:** The client implementation matches the selected API boundaries and Celsius data contract; proceed to `useLocalStorage` while keeping API-specific tests as follow-up work.
 - **Concepts explained:** `AbortSignal` is passed to `fetch`; API JSON is parsed from `unknown` and narrowed before conversion to app types.
 - **TODO:** Add focused mocked tests for the API client; plan `useLocalStorage` error behavior and generic state contract.
+
+## 2026-12-14 — Choosing useLocalStorage error behavior
+
+- **Did:** Chose how the reusable persistence hook should handle corrupt JSON and localStorage access failures; no hook code changed.
+- **Options considered:** Throw errors or recover with the initial/current in-memory value while exposing the error to the caller. Weighed UI resilience, graceful degradation, and testability.
+- **Decision & justification:** On invalid JSON, fall back to `initialValue` and return an error object to the caller so corrupt cache does not crash the app. On storage read/write failure, keep the current in-memory value and expose the error so the UI continues without persistence.
+- **Concepts explained:** Generic `<T>` provides compile-time reuse but does not validate parsed JSON at runtime; parsing and storage access need explicit error handling.
+- **TODO:** Implement and test a generic `useLocalStorage<T>` with an explicit `{ value, setValue, error }`-style contract; decide how corrupt storage is reconciled on the next write.
+
+## 2026-12-14 — Finalizing useLocalStorage data recovery
+
+- **Did:** Chose runtime JSON handling and recovery behavior for the generic persistence hook; no hook code changed.
+- **Options considered:** Add a runtime validator for parsed `unknown` data or trust the generic type without runtime validation; automatically persist the fallback after corrupt JSON or wait for an intentional state update.
+- **Decision & justification:** Keep the hook generic without a domain-specific validator and treat parsed JSON as `T` for simplicity and reuse. After parse failure, use and persist `initialValue` so the UI recovers instead of remaining stuck with corrupted storage.
+- **Concepts explained:** A TypeScript cast does not validate persisted data at runtime; an automatic fallback write replaces the malformed saved value.
+- **TODO:** Implement the lazy read, explicit error state, React-compatible setter, and effect-based persistence; test missing key, corrupt JSON recovery, and read/write failures.
+
+## 2026-12-14 — Clearing recovered storage errors
+
+- **Did:** Chose when to clear the error exposed by `useLocalStorage`; no hook code changed.
+- **Options considered:** Keep a parse-recovery warning until the user changes state, or clear it once the fallback has been written successfully. Weighed user-facing clarity against retaining a record of the recovered error.
+- **Decision & justification:** Clear the error after successful persistence of the fallback, because the stored value is repaired and showing an obsolete error would mislead the user.
+- **Concepts explained:** Recovery errors should remain visible while unresolved and clear after the failing operation succeeds.
+- **TODO:** Implement and test error lifecycle: retain read/write errors on failure, clear after successful repair/write.
+
+## 2026-12-14 — Revising useLocalStorage persistence behavior
+
+- **Did:** Updated the hook behavior decisions after removing its persistence effect; the student also added handling for `JSON.stringify` returning a non-string. No code changed by the assistant.
+- **Options considered:** Automatically repair corrupt storage on mount or leave it unchanged until an explicit `setValue`; write `initialValue` for a missing key or avoid a default write; support dynamic keys or require a stable key for each hook instance.
+- **Decision & justification:** Do not auto-repair on mount and do not write `initialValue` when the key is absent, to avoid unnecessary storage writes. Treat `key` as stable for the hook instance. Keep the error visible until a successful explicit write, which clears it.
+- **Concepts explained:** The custom setter persists updates synchronously; it can keep the React value usable when storage writes fail.
+- **TODO:** Add focused hook tests at the end if time permits; integrate persisted saved locations with the reducer in `App.tsx`.
