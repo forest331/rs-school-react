@@ -144,3 +144,11 @@
 - **Decision & justification:** Use separate functions because each can be mocked and tested independently, and separating them avoids duplicating geocoding logic for saved-location refetches.
 - **Concepts explained:** City search first resolves coordinates; saved-location refetch can use stored coordinates directly for the weather request.
 - **TODO:** Implement typed Open-Meteo response parsing, Celsius normalization, HTTP/no-result errors, `AbortSignal` support, and mocked tests.
+
+## 2026-12-14 — Reviewing Open-Meteo API client
+
+- **Did:** Reviewed `geocodeCity` and `fetchCurrentWeather`. `pnpm build` and `pnpm lint` passed; live requests to Open-Meteo confirmed the configured endpoint parameters and response fields. The current test suite passes, but there are no dedicated API-client tests.
+- **Options considered:** Proceed to the persistence hook now or first add mocked client tests for success, no results, HTTP/network errors, invalid response data, and abort behavior.
+- **Decision & justification:** The client implementation matches the selected API boundaries and Celsius data contract; proceed to `useLocalStorage` while keeping API-specific tests as follow-up work.
+- **Concepts explained:** `AbortSignal` is passed to `fetch`; API JSON is parsed from `unknown` and narrowed before conversion to app types.
+- **TODO:** Add focused mocked tests for the API client; plan `useLocalStorage` error behavior and generic state contract.
