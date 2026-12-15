@@ -2,6 +2,7 @@ import type { SavedLocation, SearchResult, Action } from '../types';
 import { useLocalStorage } from './useLocalStorage';
 import { reducer } from '../reducer';
 import { makeId, toSavedLocation } from '../utils';
+import { useCallback } from 'react';
 
 export interface UseSavedLocationsResult {
   locations: SavedLocation[];
@@ -19,9 +20,12 @@ export const useSavedLocations = (): UseSavedLocationsResult => {
     error: storageError,
   } = useLocalStorage<SavedLocation[]>('savedLocations', []);
 
-  const dispatch = (action: Action) => {
-    setLocations((prev) => reducer(prev, action));
-  };
+  const dispatch = useCallback(
+    (action: Action) => {
+      setLocations((prev) => reducer(prev, action));
+    },
+    [setLocations],
+  );
 
   const addLocation = (result: SearchResult) => {
     dispatch({

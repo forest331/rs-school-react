@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 
 export interface UseLocalStorageResult<T> {
@@ -28,23 +28,26 @@ export function useLocalStorage<T>(key: string, initialValue: T): UseLocalStorag
   });
 
   const latestValue = useRef(state.value);
-  const setValue: Dispatch<SetStateAction<T>> = (updater) => {
-    const prev = latestValue.current;
-    const next = typeof updater === 'function' ? (updater as (prev: T) => T)(prev) : updater;
-    latestValue.current = next;
-    try {
-      const serialized = JSON.stringify(next);
-      if (typeof serialized !== 'string') {
-        return setState({
-          value: next,
-          error: new TypeError('Cannot serialize value'),
-        });
+  const setValue: Dispatch<SetStateAction<T>> = useCallback(
+    (updater) => {
+      const prev = latestValue.current;
+      const next = typeof updater === 'function' ? (updater as (prev: T) => T)(prev) : updater;
+      latestValue.current = next;
+      try {
+        const serialized = JSON.stringify(next);
+        if (typeof serialized !== 'string') {
+          return setState({
+            value: next,
+            error: new TypeError('Cannot serialize value'),
+          });
+        }
+        localStorage.setItem(key, serialized);
+        setState({ value: next, error: null });
+      } catch (err) {
+        setState({ value: next, error: toError(err) });
       }
-      localStorage.setItem(key, serialized);
-      setState({ value: next, error: null });
-    } catch (err) {
-      setState({ value: next, error: toError(err) });
-    }
-  };
+    },
+    [key],
+  );
   return { value: state.value, setValue, error: state.error };
 }
