@@ -5,7 +5,7 @@ import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
 import { StorageError } from './components/StorageError';
 import { useSavedLocations } from './hooks/useSavedLocations';
-import { mockSearchResult } from './mocks';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 export function App() {
   const [query, setQuery] = useState('');
@@ -14,8 +14,14 @@ export function App() {
   const { locations, storageError, addLocation, removeLocation, refreshLocation, isLocationSaved } =
     useSavedLocations();
 
+  const {
+    status: searchStatus,
+    result: searchResult,
+    error: searchError,
+    search,
+  } = useWeatherSearch();
   const handleSearch = () => {
-    console.log(`Searching for ${query} with units ${units}`);
+    search(query, units);
   };
 
   return (
@@ -29,12 +35,23 @@ export function App() {
         units={units}
         onUnitsChange={setUnits}
         onSubmit={handleSearch}
+        isLoading={searchStatus === 'loading'}
       />
-      <WeatherCard
-        result={mockSearchResult}
-        isSaved={isLocationSaved(mockSearchResult)}
-        onSave={() => addLocation(mockSearchResult)}
-      />
+      {searchResult && (
+        <WeatherCard
+          result={searchResult}
+          isSaved={isLocationSaved(searchResult)}
+          onSave={() => addLocation(searchResult)}
+        />
+      )}
+      {searchStatus === 'error' && searchError && (
+        <p
+          role="alert"
+          className="max-w-2xl mx-auto mt-4 mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+        >
+          {searchError}
+        </p>
+      )}
       <StorageError storageError={storageError} />
       <SavedLocations locations={locations} onRefresh={refreshLocation} onDelete={removeLocation} />
     </main>

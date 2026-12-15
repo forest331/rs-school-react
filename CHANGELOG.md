@@ -216,3 +216,35 @@
 - **Decision & justification:** Use `useSavedLocations` for storage, reducer updates, add/delete/refresh actions, and saved-state lookup because this is a cohesive domain independent of the search form. Keep `query` and `units` in `App`; the student expects to test the hook independently with `renderHook`.
 - **Concepts explained:** A custom hook can expose state and domain callbacks while leaving rendering to the component.
 - **TODO:** Define hook inputs/return contract and extract the saved-location logic from `App`.
+
+## 2026-12-15 — Planning search and saved-location effects
+
+- **Did:** Selected effect boundaries and stale-result presentation for connecting real search and saved-location refetch; no code changed.
+- **Options considered:** Keep search fetch lifecycle in `App` or extract it to `useWeatherSearch`; keep saved-location refetch in `App` or isolate it in an internal hook; retain the old weather card during a new request or clear it on submit.
+- **Decision & justification:** Extract search lifecycle into `useWeatherSearch` to keep `App` readable and within the function-length lint limit. Isolate per-location refetch effects in a separate hook so each id's request/controller lifecycle can be managed independently. Clear the previous search result on submit so the prior city's weather is not confused with the new search.
+- **Concepts explained:** Each effect should own an `AbortController`, abort stale/unmounted work, and ignore abort errors; search uses a submitted query/units snapshot, while refetch uses saved coordinates.
+- **TODO:** Decide how persisted locations left in `loading` should be handled on app startup; then implement and test the hooks with mocked requests.
+
+## 2026-12-15 — Resuming persisted refetches
+
+- **Did:** Chose startup behavior for saved locations persisted with `status: loading`; no code changed.
+- **Options considered:** Automatically resume a weather request for each persisted loading location, or reset those statuses and wait for an explicit user refresh. Weighed recovery after reload against unexpected network activity.
+- **Decision & justification:** Automatically resume refetch for persisted loading entries. Process each location independently with at most one active request per city, cancel work when a location is deleted, and do not add a request queue.
+- **Concepts explained:** Persisted lifecycle state can be used to resume interrupted work; per-id in-flight tracking prevents duplicate requests.
+- **TODO:** Implement refetch-controller tracking and ensure effect dependency changes do not abort/restart other locations' active requests.
+
+## 2026-12-15 — Finalizing effect dependencies and cleanup
+
+- **Did:** Confirmed the AbortController lifecycle and chose stable setter/dispatch dependencies; no implementation code changed.
+- **Options considered:** Memoize `useLocalStorage.setValue` and the saved-location `dispatch`, or leave them unstable and rely on the per-id controller map to avoid duplicate requests. Weighed avoiding unnecessary effect scans against the additional memoization.
+- **Decision & justification:** Memoize only `setValue` with `[key]` and `dispatch` with `[setLocations]`; leave the domain callbacks as ordinary functions because they are not effect dependencies.
+- **Concepts explained:** Stable dependencies prevent unnecessary effect reruns; per-id controller tracking still guards one active request per location.
+- **TODO:** The locations effect reconciles removed ids by aborting/deleting their controllers; a separate unmount effect aborts all and clears the map. Delete controllers in `finally`, guard dispatch with `signal.aborted`, ignore `AbortError`, and do not set search loading for blank trimmed input. Implement search first, then refetch, and test under StrictMode.
+
+## 2026-12-15 — Integrating effect-driven city search
+
+- **Did:** Reviewed `useWeatherSearch` and its `App.tsx` integration. TypeScript build, lint, formatting, and the current test command pass.
+- **Options considered:** Rely only on effect cleanup/abort for stale requests, or also guard state updates with the current attempt id.
+- **Decision & justification:** The hook now uses both abort/cancel guards and an attempt id check, so a response from an earlier search cannot replace the latest result. Blank queries are ignored, and submitting clears the old result.
+- **Concepts explained:** A request-generation id protects against stale completions even before an old effect's cleanup has run.
+- **TODO:** Add dedicated mocked tests for search success, failures, blank input, and out-of-order responses; continue with `useRefetchSavedLocations`.

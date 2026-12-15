@@ -1,4 +1,4 @@
-import type { WeatherData } from './types';
+import type { SearchResult, Units, WeatherData } from './types';
 
 export interface GeocodedCity {
   name: string;
@@ -71,4 +71,20 @@ export const fetchCurrentWeather = async (
   }
   const data: unknown = await response.json();
   return parseWeatherResponse(data);
+};
+
+export const searchWeatherByCity = async (
+  city: string,
+  units: Units,
+  signal?: AbortSignal,
+): Promise<SearchResult> => {
+  const location = await geocodeCity(city, signal);
+  const weather = await fetchCurrentWeather(location.latitude, location.longitude, signal);
+  return {
+    name: location.name,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    units,
+    weather,
+  };
 };
