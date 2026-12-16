@@ -30,3 +30,12 @@ export const toSavedLocation = (result: SearchResult): SavedLocation => {
     status: 'success',
   };
 };
+
+export const hasSavedLocation = (
+  result: SearchResult | null,
+  locations: SavedLocation[],
+): boolean => {
+  if (!result) return false;
+  const targetId = makeId(result.latitude, result.longitude);
+  return locations.some((item) => item.id === targetId);
+};

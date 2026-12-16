@@ -248,3 +248,19 @@
 - **Decision & justification:** The hook now uses both abort/cancel guards and an attempt id check, so a response from an earlier search cannot replace the latest result. Blank queries are ignored, and submitting clears the old result.
 - **Concepts explained:** A request-generation id protects against stale completions even before an old effect's cleanup has run.
 - **TODO:** Add dedicated mocked tests for search success, failures, blank input, and out-of-order responses; continue with `useRefetchSavedLocations`.
+
+## 2026-12-15 — Confirming per-location cancellation contract
+
+- **Did:** Finalized cancellation ownership and stale-dispatch guards for saved-location refetch; no implementation code changed.
+- **Options considered:** Let the refetch hook own the controller registry and expose `cancel(id)`, or make `useSavedLocations` manage controllers directly. Weighed cancellation ownership, separation of concerns, and the deterministic coordinate-derived id reuse case.
+- **Decision & justification:** `useRefetchSavedLocations` owns its controller map and returns stable `cancel(id)`; `useSavedLocations.removeLocation` calls it before dispatching removal. This keeps AbortController details inside the refetch hook and closes the delete/re-add same-id race.
+- **Concepts explained:** Before success/failure dispatch, require both a non-aborted signal and that the map still contains the same controller; ignore errors whose `name` is `AbortError`. In `finally`, delete only if the map still points to that controller.
+- **TODO:** Implement the hook with per-id request deduplication, removed-id reconciliation, unmount cleanup, and StrictMode behavior; test deletion and same-id re-add races.
+
+## 2026-12-16 — Implementing saved-location refetch
+
+- **Did:** Reviewed `useRefetchSavedLocations` and its integration through `useSavedLocations`; TypeScript build, lint, formatting, and the current test command pass.
+- **Options considered:** Use a per-id AbortController registry with one request per loading location, or allow effects to restart requests on every state change; cancel removed requests through reconciliation and the explicit `cancel(id)` callback.
+- **Decision & justification:** Use per-id controller tracking, current-controller and aborted-signal guards, and `finally` cleanup. `removeLocation` cancels before reducer removal, protecting the deterministic-id delete/re-add case. Persisted loading entries resume requests; no queue is used.
+- **Concepts explained:** Controller identity prevents an older request from dispatching or cleaning up a newer request for the same location.
+- **TODO:** Add focused tests for startup resume, parallel locations, duplicate prevention, success/failure, removal cancellation, and StrictMode; proceed to Error Boundary design.

@@ -1,8 +1,9 @@
 import type { SavedLocation, SearchResult, Action } from '../types';
 import { useLocalStorage } from './useLocalStorage';
 import { reducer } from '../reducer';
-import { makeId, toSavedLocation } from '../utils';
+import { hasSavedLocation, toSavedLocation } from '../utils';
 import { useCallback } from 'react';
+import { useRefetchSavedLocations } from './useRefetchSavedLocations';
 
 export interface UseSavedLocationsResult {
   locations: SavedLocation[];
@@ -26,6 +27,7 @@ export const useSavedLocations = (): UseSavedLocationsResult => {
     },
     [setLocations],
   );
+  const { cancel } = useRefetchSavedLocations(locations, dispatch);
 
   const addLocation = (result: SearchResult) => {
     dispatch({
@@ -35,6 +37,7 @@ export const useSavedLocations = (): UseSavedLocationsResult => {
   };
 
   const removeLocation = (id: string) => {
+    cancel(id);
     dispatch({
       type: 'REMOVE_LOCATION',
       payload: { id },
@@ -48,11 +51,8 @@ export const useSavedLocations = (): UseSavedLocationsResult => {
     });
   };
 
-  const isLocationSaved = (result: SearchResult | null): boolean => {
-    if (!result) return false;
-    const targetId = makeId(result.latitude, result.longitude);
-    return locations.some((item) => item.id === targetId);
-  };
+  const isLocationSaved = (result: SearchResult | null): boolean =>
+    hasSavedLocation(result, locations);
 
   return {
     locations,
