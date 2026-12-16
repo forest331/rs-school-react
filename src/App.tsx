@@ -6,6 +6,9 @@ import { SavedLocations } from './components/SavedLocations';
 import { StorageError } from './components/StorageError';
 import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger';
+import { SearchError } from './components/SearchError';
 
 export function App() {
   const [query, setQuery] = useState('');
@@ -37,23 +40,23 @@ export function App() {
         onSubmit={handleSearch}
         isLoading={searchStatus === 'loading'}
       />
-      {searchResult && (
-        <WeatherCard
-          result={searchResult}
-          isSaved={isLocationSaved(searchResult)}
-          onSave={() => addLocation(searchResult)}
+      <ErrorBoundary>
+        {searchResult && (
+          <WeatherCard
+            result={searchResult}
+            isSaved={isLocationSaved(searchResult)}
+            onSave={() => addLocation(searchResult)}
+          />
+        )}
+        {searchStatus === 'error' && <SearchError message={searchError} />}
+        <StorageError storageError={storageError} />
+        <SavedLocations
+          locations={locations}
+          onRefresh={refreshLocation}
+          onDelete={removeLocation}
         />
-      )}
-      {searchStatus === 'error' && searchError && (
-        <p
-          role="alert"
-          className="max-w-2xl mx-auto mt-4 mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
-        >
-          {searchError}
-        </p>
-      )}
-      <StorageError storageError={storageError} />
-      <SavedLocations locations={locations} onRefresh={refreshLocation} onDelete={removeLocation} />
+        <ErrorTrigger />
+      </ErrorBoundary>
     </main>
   );
 }

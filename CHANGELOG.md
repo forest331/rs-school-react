@@ -264,3 +264,19 @@
 - **Decision & justification:** Use per-id controller tracking, current-controller and aborted-signal guards, and `finally` cleanup. `removeLocation` cancels before reducer removal, protecting the deterministic-id delete/re-add case. Persisted loading entries resume requests; no queue is used.
 - **Concepts explained:** Controller identity prevents an older request from dispatching or cleaning up a newer request for the same location.
 - **TODO:** Add focused tests for startup resume, parallel locations, duplicate prevention, success/failure, removal cancellation, and StrictMode; proceed to Error Boundary design.
+
+## 2026-12-16 — Designing the Error Boundary
+
+- **Did:** Chose the Error Boundary placement, fallback content, logging, and recovery controls; no component code changed.
+- **Options considered:** Wrap the whole dashboard or only the results region; show a generic fallback or technical error details; reset the boundary or reload the page.
+- **Decision & justification:** Wrap the results region (`WeatherCard`, search error display, and `SavedLocations`), leaving heading and `SearchBar` available so the user can search again. Show a human-readable generic fallback; log `error` and `errorInfo` in `componentDidCatch` for DevTools without exposing internals in the UI. Provide “Try again” to reset the boundary and remount children, plus page reload as a fallback for persistent errors.
+- **Concepts explained:** Error Boundaries catch descendant render/lifecycle errors, not event-handler or asynchronous request errors; the test trigger must cause a descendant to throw during render.
+- **TODO:** Implement the class boundary and descendant test trigger, then test fallback, logging, reset, and reload behavior.
+
+## 2026-12-16 — Implementing the Error Boundary
+
+- **Did:** Reviewed `ErrorBoundary`, `ErrorTrigger`, and their placement in `App`. TypeScript build, lint, formatting, and the current test command pass.
+- **Options considered:** Keep the test trigger inside the boundary's results subtree so it demonstrates descendant render failure, or place it outside and trigger an event-handler exception. For recovery, reset the boundary state or reload the page.
+- **Decision & justification:** The trigger is inside the boundary and causes a render-time throw; the boundary logs the error and info, offers reset/remount and page reload, and leaves heading/search outside its subtree.
+- **Concepts explained:** The trigger's state update causes a child render exception, which the boundary can catch; an exception thrown directly from the click handler would not be caught.
+- **TODO:** Add focused tests for fallback and recovery. The fallback says “Try refreshing the data” although its primary action resets/remounts the boundary; consider making that wording match the action.
