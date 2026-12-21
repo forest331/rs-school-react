@@ -6,6 +6,13 @@ export interface Character {
   species: string;
 }
 
+export interface CharacterDetail extends Character {
+  gender: string;
+  origin: { name: string };
+  location: { name: string };
+  episode: string[];
+}
+
 export interface Info {
   count: number;
   pages: number;
@@ -41,7 +48,31 @@ function isCharacter(item: unknown): item is Character {
   );
 }
 
-function isCharacterListResponse(data: unknown): data is RawApiResponse {
+function hasNameField(value: unknown): value is { name: string } {
+  return (
+    typeof value === 'object' && value !== null && 'name' in value && typeof value.name === 'string'
+  );
+}
+
+export function isCharacterDetail(item: unknown): item is CharacterDetail {
+  if (!isCharacter(item)) {
+    return false;
+  }
+
+  return (
+    'gender' in item &&
+    typeof item.gender === 'string' &&
+    'origin' in item &&
+    hasNameField(item.origin) &&
+    'location' in item &&
+    hasNameField(item.location) &&
+    'episode' in item &&
+    Array.isArray(item.episode) &&
+    item.episode.every((ep) => typeof ep === 'string')
+  );
+}
+
+export function isCharacterListResponse(data: unknown): data is RawApiResponse {
   if (typeof data !== 'object' || data === null) {
     return false;
   }
@@ -92,3 +123,18 @@ export const fetchCharacters = async (
   }
   throw new Response('Invalid API response', { status: 500 });
 };
+
+export async function fetchCharacter(id: number, signal: AbortSignal): Promise<CharacterDetail> {
+  const res = await fetch(`https://rickandmortyapi.com/api/character/${id}`, {
+    signal,
+  });
+  if (res.status === 404) {
+    throw new Response('Character not found', { status: 404 });
+  }
+  if (!res.ok) {
+    throw new Response('API error', { status: res.status });
+  }
+  const data: unknown = await res.json();
+  if (isCharacterDetail(data)) return data;
+  throw new Response('Invalid API response', { status: 500 });
+}
