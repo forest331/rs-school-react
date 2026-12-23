@@ -1,5 +1,10 @@
 import { redirect, type LoaderFunctionArgs } from 'react-router';
-import { fetchCharacters, type CharacterListResponse } from '../api/characters';
+import {
+  fetchCharacter,
+  fetchCharacters,
+  type CharacterDetail,
+  type CharacterListResponse,
+} from '../api/characters';
 
 export interface CatalogLoaderData extends CharacterListResponse {
   page: number;
@@ -27,4 +32,14 @@ export async function catalogLoader({ request }: LoaderFunctionArgs): Promise<Ca
     throw redirect(`?${url.searchParams.toString()}`);
   }
   return { ...data, page, search };
+}
+
+export function characterLoader({ params, request }: LoaderFunctionArgs): Promise<CharacterDetail> {
+  const rawId = params.characterId;
+  if (!rawId || !/^\d+$/u.test(rawId)) throw new Response('Character not found', { status: 404 });
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Response('Character not found', { status: 404 });
+  }
+  return fetchCharacter(id, request.signal);
 }

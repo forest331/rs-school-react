@@ -4,8 +4,9 @@ import { AboutPage } from '../pages/AboutPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { CharacterDetails } from '../pages/CharacterDetails';
 import { RootLayout } from '../layouts/RootLayout';
-import { catalogLoader } from './loaders';
+import { catalogLoader, characterLoader } from './loaders';
 import { CatalogError } from '../pages/CatalogError';
+import { CharacterError } from '../pages/CharacterError';
 
 export const routes: RouteObject[] = [
   {
@@ -16,7 +17,14 @@ export const routes: RouteObject[] = [
         element: <CatalogPage />,
         loader: catalogLoader,
         errorElement: <CatalogError />,
-        children: [{ path: 'character/:characterId', element: <CharacterDetails /> }],
+        children: [
+          {
+            path: 'character/:characterId',
+            element: <CharacterDetails />,
+            loader: characterLoader,
+            errorElement: <CharacterError />,
+          },
+        ],
       },
       {
         path: '/about',
