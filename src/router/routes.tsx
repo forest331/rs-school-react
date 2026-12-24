@@ -8,9 +8,14 @@ import { catalogLoader, characterLoader } from './loaders';
 import { CatalogError } from '../pages/CatalogError';
 import { CharacterError } from '../pages/CharacterError';
 
+function RootHydrateFallback() {
+  return <output>Loading…</output>;
+}
+
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
+    HydrateFallback: RootHydrateFallback,
     children: [
       {
         path: '/',

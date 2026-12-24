@@ -3,11 +3,11 @@ import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 export function CatalogError() {
   const error = useRouteError();
 
-  let title = 'Что-то пошло не так';
-  let description = 'Не удалось загрузить список персонажей';
+  let title = 'Something went wrong';
+  let description = 'Failed to load the character list';
 
   if (isRouteErrorResponse(error)) {
-    title = `Ошибка ${error.status}`;
+    title = `error ${error.status}`;
     description =
       typeof error.data === 'string' && error.data ? error.data : error.statusText || description;
   } else if (error instanceof Error) {
@@ -18,7 +18,7 @@ export function CatalogError() {
     <div>
       <h1>{title}</h1>
       <p>{description}</p>
-      <Link to="/?page=1">Вернуться на первую страницу</Link>
+      <Link to="/?page=1">Return to the first page</Link>
     </div>
   );
 }
