@@ -94,6 +94,12 @@ export function isCharacterListResponse(data: unknown): data is RawApiResponse {
   );
 }
 
+const cache = new Map<string, CharacterListResponse>();
+
+export function clearCharactersCache() {
+  cache.clear();
+}
+
 export const fetchCharacters = async (
   page: number,
   search: string,
@@ -104,36 +110,65 @@ export const fetchCharacters = async (
   if (trimmedSearch) {
     url += `&name=${encodeURIComponent(trimmedSearch)}`;
   }
-  const res = await fetch(url, { signal });
+  const cached = cache.get(url);
+  if (cached) return cached;
+  let res: Response;
+  try {
+    res = await fetch(url, { signal });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new Response('Network error', { status: 503 });
+  }
+
   if (res.status === 404) {
     return {
       items: [],
       info: null,
     };
   }
+  if (res.status === 429) {
+    throw new Response('Too many requests', { status: 429 });
+  }
   if (!res.ok) {
     throw new Response('API error', { status: res.status });
   }
   const data: unknown = await res.json();
   if (isCharacterListResponse(data)) {
-    return {
+    const result: CharacterListResponse = {
       items: data.results,
       info: data.info,
     };
+    cache.set(url, result);
+    return result;
   }
   throw new Response('Invalid API response', { status: 500 });
 };
 
 export async function fetchCharacter(id: number, signal: AbortSignal): Promise<CharacterDetail> {
-  const res = await fetch(`https://rickandmortyapi.com/api/character/${id}`, {
-    signal,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`https://rickandmortyapi.com/api/character/${id}`, {
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new Response('Network error', { status: 503 });
+  }
+
   if (res.status === 404) {
     throw new Response('Character not found', { status: 404 });
+  }
+  if (res.status === 429) {
+    throw new Response('Too many requests', { status: 429 });
   }
   if (!res.ok) {
     throw new Response('API error', { status: res.status });
   }
+
   const data: unknown = await res.json();
   if (isCharacterDetail(data)) return data;
   throw new Response('Invalid API response', { status: 500 });

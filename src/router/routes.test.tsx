@@ -2,6 +2,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes';
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearCharactersCache } from '../api/characters';
 
 function createJsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -27,6 +28,7 @@ describe('routes', () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
+    clearCharactersCache();
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockResolvedValue(createJsonResponse(mockValidApiResponse, 200));
   });
