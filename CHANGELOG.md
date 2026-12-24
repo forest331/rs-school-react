@@ -87,3 +87,11 @@
 - **Decision & justification:** `mockApi` разделяет общую обработку JSON-ответов (`fulfillJson`) и маршрутизацию запроса детали (`handleDetail`); локаторы остаются inline. `gotoApp` не добавлен, так как навигация пока выполняется прямо в сценариях. Playwright прошёл: 8 тестов; `pnpm lint` прошёл без предупреждений.
 - **Concepts explained:** Разделение сетевого route handler на переиспользуемые небольшие функции и изоляция E2E через фикстуры.
 - **TODO:** При необходимости проверить ветки невалидного ID через отдельный E2E или unit-тест; пересмотреть `gotoApp` только если повтор навигационной логики станет содержательным.
+
+## 2026-12-24 — Проверка приложения и тестов
+
+- **Did:** Проверены компоненты, API, маршруты, тесты и стили; запущены lint, format, coverage и Playwright.
+- **Options considered:** Оценивались требования задания: URL-синхронизация списка и поиска, master-detail, About, обработка ошибок, тестовое покрытие и responsive-стили.
+- **Decision & justification:** Основные проверки прошли: `pnpm lint`, `pnpm format`, coverage — 12 unit-тестов, 85.71% statements (порог 80% соблюдён), Playwright — 8 E2E-тестов; E2E также выполнил TypeScript-проверку и production build. Стили используют адаптивную сетку карточек. При этом About-текст сейчас повторяет имя автора и ссылается на главную страницу GitHub вместо профиля; отображение требует уточнения.
+- **Concepts explained:** Coverage-порог оценивается суммарно; E2E запускаются на production preview.
+- **TODO:** Исправить текст и ссылку автора в About; добавить тесты SearchForm на прямой URL, Back/Forward и очистку запроса; привести fixture детали `/character/5` в `CharacterDetails.integration.test.tsx` в соответствие с ID/именем Rick Sanchez; рассмотреть `Number.isSafeInteger` для валидации ID; добавить проверку About-навигации/контента, если она не будет покрыта E2E.
