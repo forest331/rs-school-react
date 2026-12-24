@@ -3,12 +3,12 @@ export function AboutPage() {
     <section>
       <h1>About</h1>
       <p>
-        This app was built by forest331 as part of the
+        This app was built by{' '}
         <a href="https://github.com" target="_blank" rel="noopener noreferrer">
           forest331
         </a>{' '}
         as part of the{' '}
-        <a href="https://rs.school/courses/react" target="_blank" rel="noopener noreferrer">
+        <a href="https://rs.school/courses/reactjs" target="_blank" rel="noopener noreferrer">
           RS School React course
         </a>
         .
