@@ -1,11 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
+import { renderWithProviders, screen } from './test-utils';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('рендерит Header с кнопкой переключения темы и меняет тему по клику', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    const toggleButton = screen.getByRole('button', {
+      name: /Dark mode/iu,
+    });
+    expect(toggleButton).toBeInTheDocument();
+
+    await user.click(toggleButton);
+
+    expect(screen.getByRole('button', { name: /Light mode/iu })).toBeInTheDocument();
   });
 });

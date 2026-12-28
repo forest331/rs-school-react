@@ -38,4 +38,36 @@
 - **Options considered:** Theme и cart через Context или через store. Критерии: частота изменений, число/роль потребителей и необходимость выборочной подписки. Чтение: `docs/context-api.md` → Understanding Context API.
 - **Decision & justification:** «Context не поддерживает выборочную подписку — любой потребитель перерисовывается при изменении значения. Theme меняется редко (переключатель), и перерисовка всего UI при её смене — ожидаемое поведение, поэтому Context подходит. Cart меняется часто (каждое действие с товаром), и разные компоненты читают разные его части (шапка — count, flyout — items и total, карточка — количество конкретного товара), поэтому нужна выборочная подписка — её дают селекторы Zustand. Cart в Context перерисовывал бы всех потребителей на каждое действие, что нарушает требование фичи 3».
 - **Concepts explained:** Context распространяет изменения значения всем потребителям; селекторы store позволяют компонентам подписываться на нужные части состояния.
-- **TODO:** Проверить тему через Context в компонентных тестах.
+- **TODO:** Тема через Context проверена в компонентных тестах — см. запись `Theme implementation`.
+
+## 2026-12-25 — Type ownership and Product shape
+
+- **Did:** Типы размещаются рядом с владельцами: `Product` в `useProductsStore.ts`, `CartItem` в `useCartStore.ts`, `Theme` в `ThemeContext.tsx`. `Product` отражает ответ FakeStore API: `id`, `title`, `price`, `description`, `category`, `image`, `rating`.
+- **Options considered:** Общая папка `src/types/`, типы рядом с фичами или смешанный подход. Для `Product` — полная форма API или только используемые поля с маппингом/`Pick`/`Omit`. Критерии: число типов и их владельцы, готовность формы API, дублирование и необходимость преобразования данных. Чтение: `docs/state-management.md` → Zustand Path; `docs/context-api.md` → Understanding Context API.
+- **Decision & justification:** «Типов три, централизованная папка types/ — преждевременная инфраструктура; Product ещё не сверен с API, и правка формы должна происходить рядом со стором; CartItem — отдельный доменный тип (со своим полем quantity), не подмножество Product». «Product = форма ответа FakeStore API (id, title, price, description, category, image, rating). В Task 3 используются только id, title, price, image, но зеркалирование ответа избавляет от маппинга и от Pick/Omit при получении данных; лишние поля не штрафуются».
+- **Concepts explained:** Типы TypeScript описывают контракты между store и его потребителями; `CartItem` — самостоятельная модель, не обязана совпадать с `Product`.
+- **TODO:** Перед реализацией сверить вложенную форму `rating` в ответе FakeStore API.
+
+## 2026-12-25 — ThemeContext module layout
+
+- **Did:** Для `src/theme/ThemeContext.tsx` выбрано совместное размещение типа `Theme`, контекста, провайдера и хука `useTheme`. Отдельный компонент `src/theme/ThemeToggle.tsx` и размещение CSS в `src/index.css` выбраны в записи `Theme toggle and styles`.
+- **Options considered:** Один модуль для частей механизма Context или отдельные `types.ts`, `useTheme.ts` и `ThemeProvider.tsx`; кнопку можно вынести в компонент или оставить в шапке; стили темы можно держать в отдельном CSS-файле или `index.css`. Критерии: YAGNI, связность механизма и повторное использование кнопки.
+- **Decision & justification:** «Минимальный состав — два файла, не больше (YAGNI): `ThemeContext.tsx` объединяет тип, контекст, провайдер и хук, потому что они неразрывны. Папка `context/` с раздельными файлами была бы преждевременной инфраструктурой для одной небольшой фичи; если появится вторая тема-подобная сущность (i18n, локаль), тогда можно рефакторить».
+- **Concepts explained:** Provider задаёт Context-значение для потомков; хук инкапсулирует чтение контекста; кнопка меняет тему, а атрибут `data-theme` связывает значение с CSS-стилями.
+- **TODO:** Нет открытых решений по структуре ThemeContext.
+
+## 2026-12-25 — Theme toggle and styles
+
+- **Did:** Выбран отдельный `src/theme/ThemeToggle.tsx`; CSS-переменные обеих тем будут размещены в `src/index.css`.
+- **Options considered:** Для кнопки — отдельный компонент или часть шапки; для стилей — отдельный CSS-файл или секция в `index.css`. Критерии: изоляция кнопки для unit-тестирования и простота использования стилей без лишнего импорта.
+- **Decision & justification:** «Для пары десятков переменных `index.css` — самый чистый вариант без лишнего импорта». «Изолированный компонент кнопки гораздо проще покрыть отдельным unit-тестом».
+- **Concepts explained:** Отдельный компонент создаёт изолируемую границу для теста; глобальные CSS-переменные доступны стилям приложения без дополнительной организации по импорту.
+- **TODO:** Реализация компонента и stylesheet завершена — см. запись `Theme implementation`.
+
+## 2026-12-28 — Theme implementation
+
+- **Did:** Реализованы `ThemeProvider`/`useTheme`, переключатель в `Header`, CSS-переменные светлой и тёмной темы в `src/index.css` и подключение Provider/stylesheet в entry point. Атрибут темы синхронизируется в `useEffect`; выбор переключателя проверяется тестом `App`.
+- **Options considered:** Реализация следует ранее записанным решениям: ThemeContext отдельным модулем; отдельный `ThemeToggle`; CSS в `index.css`. Проверки: тестирование через React Testing Library, strict TypeScript и production build.
+- **Decision & justification:** Реализация выполнена студентом на основе решений и обоснований в записях `Theme Context vs cart store`, `ThemeContext module layout` и `Theme toggle and styles`.
+- **Concepts explained:** Provider оборачивает `App`; тестовый helper оборачивает компоненты Provider-ом; видимый текст кнопки служит её accessible name.
+- **TODO:** Нет открытых пунктов по реализации темы.
