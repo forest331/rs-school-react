@@ -46,7 +46,7 @@
 - **Options considered:** Общая папка `src/types/`, типы рядом с фичами или смешанный подход. Для `Product` — полная форма API или только используемые поля с маппингом/`Pick`/`Omit`. Критерии: число типов и их владельцы, готовность формы API, дублирование и необходимость преобразования данных. Чтение: `docs/state-management.md` → Zustand Path; `docs/context-api.md` → Understanding Context API.
 - **Decision & justification:** «Типов три, централизованная папка types/ — преждевременная инфраструктура; Product ещё не сверен с API, и правка формы должна происходить рядом со стором; CartItem — отдельный доменный тип (со своим полем quantity), не подмножество Product». «Product = форма ответа FakeStore API (id, title, price, description, category, image, rating). В Task 3 используются только id, title, price, image, но зеркалирование ответа избавляет от маппинга и от Pick/Omit при получении данных; лишние поля не штрафуются».
 - **Concepts explained:** Типы TypeScript описывают контракты между store и его потребителями; `CartItem` — самостоятельная модель, не обязана совпадать с `Product`.
-- **TODO:** Перед реализацией сверить вложенную форму `rating` в ответе FakeStore API.
+- **TODO:** Форма `Product` сверена со всеми записями `src/data/products.json` (`rating.rate`, `rating.count`) — см. `Products store implementation`.
 
 ## 2026-12-25 — ThemeContext module layout
 
@@ -71,3 +71,19 @@
 - **Decision & justification:** Реализация выполнена студентом на основе решений и обоснований в записях `Theme Context vs cart store`, `ThemeContext module layout` и `Theme toggle and styles`.
 - **Concepts explained:** Provider оборачивает `App`; тестовый helper оборачивает компоненты Provider-ом; видимый текст кнопки служит её accessible name.
 - **TODO:** Нет открытых пунктов по реализации темы.
+
+## 2026-12-28 — Product data source
+
+- **Did:** Для начального значения `products` выбран прямой импорт локального `src/data/products.json` в `useProductsStore`.
+- **Options considered:** Локальный JSON или получение каталога через FakeStore API. Критерии: требования Task 3, необходимость fetch/loading/error и сетевых моков в тестах. Чтение: `docs/TASK.md` → What you'll build.
+- **Decision & justification:** «`docs/TASK.md` явно разрешает локальный JSON вместо FakeStore API. Task 3 — про управление состоянием (стор, Context, тесты), а не про загрузку данных. Прямой импорт снимает необходимость в `fetch`, `loading`/`error` и моках сети в тестах».
+- **Concepts explained:** Статические локальные данные можно импортировать как начальное состояние store, не добавляя сетевую загрузку.
+- **TODO:** Структура и типы JSON сверены с `Product` — см. `Products store implementation`.
+
+## 2026-12-28 — Products store implementation
+
+- **Did:** Реализован `src/products/useProductsStore.ts`: `Product` соответствует полям JSON, начальный `products` импортируется из `src/data/products.json`, `setProducts` заменяет массив, `selectAllProducts` возвращает текущую ссылку на `state.products`. Добавлены тестовая фабрика `makeProduct` и три unit-теста. После ревью опечатка в каталоге `prodycts` исправлена на `products`.
+- **Options considered:** Реализация следует решениям о типах рядом с владельцем, форме `Product[]`, прямом импорте JSON и селекторе каталога. В тестах фабрика вместо приведения типа (`as`); для обновления — замена массива без мутирующих операций.
+- **Decision & justification:** Реализацию выполнил студент на основе ранее записанных решений о форме products-store и источнике данных.
+- **Concepts explained:** Фабрика создаёт строго типизированные тестовые продукты; селектор может возвращать исходную ссылку на массив без его преобразования.
+- **TODO:** Проверка выполнена после переименования: 20 записей JSON совпадают с формой `Product`; тесты store прошли (3/3), `tsc --noEmit` прошёл. Открытых пунктов для этой реализации нет.
