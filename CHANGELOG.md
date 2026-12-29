@@ -40,6 +40,14 @@
 - **Concepts explained:** Immutable array updates используют `map`/`filter`/spread; `partialize` ограничивает сохраняемое состояние; тест persist проверяет ключи сериализованного `state`.
 - **TODO:** Проверки: cart-store tests — 11/11 passed; `tsc --noEmit` passed. По проверенным требованиям открытых пунктов нет.
 
+## 2026-12-29 — Cart UI subscriptions and summary
+
+- **Did:** Уточнён план UI: `CartBadge` в `Header` и заголовок `Cart (N item(s))` в `CartFlyout` оба показывают `selectCount`; `CartFlyout` показывает позиции и `selectTotal`, кнопки quantity/removal используют cart actions; `ProductsList` подписан на products, `ProductCard` получает `product` пропсом и подписан на `selectItemQuantity(state, product.id)`; `App` собирает `Header`, `ProductsList` и `CartFlyout`. Для пустой корзины предусмотрен `Cart is empty`.
+- **Options considered:** Показывать count только в шапке или также в flyout; для selector subscriptions — отдельные значения либо новый объект из объединённого селектора. Критерии: Feature 4 должен показывать count и totals; частичные обновления должны ограничивать перерендеры компонентами, которым изменившиеся данные нужны. Чтение: `docs/TASK.md` → Features 3–4; `docs/state-management.md` → Zustand Path, selective subscriptions/selectors.
+- **Decision & justification:** «`CartFlyout` будет показывать count в заголовке (`Cart (N item(s))`) и total внизу. `CartBadge` в шапке дублирует count. Плюрализация — через тернарник `count === 1 ? 'item' : 'items'`».
+- **Concepts explained:** Три отдельные Zustand-подписки на `items`, `selectTotal` и `selectCount` не создают `Object.is`-ловушки: `items` сохраняет ссылку между неизменёнными состояниями, total/count — примитивные числа. Избегать объединённого selector, возвращающего новый объект, если не используется shallow-сравнение.
+- **TODO:** `CartBadge` реализован и протестирован — см. `CartBadge implementation`; остаются `ProductsList`, `ProductCard`, `CartFlyout` и проверка частичных перерендеров.
+
 ## 2026-12-25 — Products store shape
 
 - **Did:** Для `useProductsStore` выбрана форма `Product[]`; нормализованный `byId` + `ids` не используется.
@@ -103,3 +111,11 @@
 - **Decision & justification:** Реализацию выполнил студент на основе ранее записанных решений о форме products-store и источнике данных.
 - **Concepts explained:** Фабрика создаёт строго типизированные тестовые продукты; селектор может возвращать исходную ссылку на массив без его преобразования.
 - **TODO:** Проверка выполнена после переименования: 20 записей JSON совпадают с формой `Product`; тесты store прошли (3/3), `tsc --noEmit` прошёл. Открытых пунктов для этой реализации нет.
+
+## 2026-12-29 — CartBadge implementation
+
+- **Did:** `CartBadge` добавлен в `Header`; компонент подписан на `selectCount`, не рендерится при нулевом значении и использует семантический `<output>` с `data-testid` и `aria-label`. Тест проверяет отсутствие badge при пустой корзине и доступное имя/значение через `getByRole('status', { name: ... })` при count 1 и 2.
+- **Options considered:** Для доступности — несемантический `span` с явным `role="status"` или HTML `output` с собственной status-семантикой; для пустой корзины — отображать ноль или не рендерить badge. Критерии: семантическая роль без избыточного атрибута и объявление динамического количества assistive technology.
+- **Decision & justification:** После замечания линтера студент заменил `<span role="status">` на `<output>`, поскольку output имеет встроенную роль status; accessible name по-прежнему задаётся через `aria-label`. Пустая корзина по-прежнему проверяется как отсутствие badge в документе.
+- **Concepts explained:** HTML `output` семантически представляет результат и имеет status role; role-based query проверяет доступное имя, а не только наличие атрибута.
+- **TODO:** Проверки после замены: CartBadge tests — 2/2 passed; Oxlint и `tsc --noEmit` прошли. В CartBadge-файлах не обнаружено `any`, `@ts-ignore` или прямых DOM-операций.
