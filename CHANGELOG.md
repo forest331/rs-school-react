@@ -46,7 +46,7 @@
 - **Options considered:** Показывать count только в шапке или также в flyout; для selector subscriptions — отдельные значения либо новый объект из объединённого селектора. Критерии: Feature 4 должен показывать count и totals; частичные обновления должны ограничивать перерендеры компонентами, которым изменившиеся данные нужны. Чтение: `docs/TASK.md` → Features 3–4; `docs/state-management.md` → Zustand Path, selective subscriptions/selectors.
 - **Decision & justification:** «`CartFlyout` будет показывать count в заголовке (`Cart (N item(s))`) и total внизу. `CartBadge` в шапке дублирует count. Плюрализация — через тернарник `count === 1 ? 'item' : 'items'`».
 - **Concepts explained:** Три отдельные Zustand-подписки на `items`, `selectTotal` и `selectCount` не создают `Object.is`-ловушки: `items` сохраняет ссылку между неизменёнными состояниями, total/count — примитивные числа. Избегать объединённого selector, возвращающего новый объект, если не используется shallow-сравнение.
-- **TODO:** `CartBadge` реализован и протестирован — см. `CartBadge implementation`; остаются `ProductsList`, `ProductCard`, `CartFlyout` и проверка частичных перерендеров.
+- **TODO:** `CartBadge` и `ProductCard` реализованы и протестированы — см. одноимённые записи; остаются `ProductsList`, `CartFlyout` и проверка частичных перерендеров.
 
 ## 2026-12-25 — Products store shape
 
@@ -119,3 +119,11 @@
 - **Decision & justification:** После замечания линтера студент заменил `<span role="status">` на `<output>`, поскольку output имеет встроенную роль status; accessible name по-прежнему задаётся через `aria-label`. Пустая корзина по-прежнему проверяется как отсутствие badge в документе.
 - **Concepts explained:** HTML `output` семантически представляет результат и имеет status role; role-based query проверяет доступное имя, а не только наличие атрибута.
 - **TODO:** Проверки после замены: CartBadge tests — 2/2 passed; Oxlint и `tsc --noEmit` прошли. В CartBadge-файлах не обнаружено `any`, `@ts-ignore` или прямых DOM-операций.
+
+## 2026-12-29 — ProductCard implementation
+
+- **Did:** Реализована карточка продукта с подпиской на `selectItemQuantity` для текущего `product.id`; при добавлении в cart передаются только `id`, `title`, `price`. Цена отображается с двумя знаками после десятичной точки, изображение имеет `alt`, кнопка задана как `type="button"`.
+- **Options considered:** Реализация следует ранее записанному UI-плану. Для цены применён фиксированный формат с двумя десятичными знаками; проверка включает целое значение.
+- **Decision & justification:** Реализацию выполнил студент в соответствии с планом ProductCard и контрактом cart-store; тесты покрывают рендер, добавление товара и отображение его количества.
+- **Concepts explained:** Селектор количества возвращает число для выборочной подписки; `toFixed(2)` отображает денежное значение с двумя десятичными цифрами.
+- **TODO:** Проверки: ProductCard tests — 4/4 passed; Oxlint завершился без предупреждений; `tsc --noEmit` прошёл. Открытых пунктов для ProductCard нет.
