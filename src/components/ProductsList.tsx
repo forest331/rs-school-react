@@ -7,7 +7,7 @@ export function ProductsList() {
     return;
   }
   return (
-    <section data-testid="products-list">
+    <section className="products-list" data-testid="products-list">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

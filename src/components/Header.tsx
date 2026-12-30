@@ -3,10 +3,12 @@ import { CartBadge } from './CartBadge';
 
 export function Header() {
   return (
-    <header>
+    <header className="header">
       <h1>Store</h1>
-      <ThemeToggle />
-      <CartBadge />
+      <div className="header__actions">
+        <ThemeToggle />
+        <CartBadge />
+      </div>
     </header>
   );
 }

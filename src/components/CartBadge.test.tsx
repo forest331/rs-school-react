@@ -14,9 +14,10 @@ describe('CartBadge', () => {
     useCartStore.setState({ items: [] });
   });
 
-  it('не рендерит ничего при пустой корзине', () => {
+  it('показывает иконку без числа при пустой корзине', () => {
     render(<CartBadge />);
 
+    expect(screen.getByRole('status', { name: 'Cart is empty' })).toBeInTheDocument();
     expect(screen.queryByTestId('cart-count')).not.toBeInTheDocument();
   });
 
