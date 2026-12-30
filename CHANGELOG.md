@@ -143,3 +143,11 @@
 - **Decision & justification:** App был реализован ранее; текущие изменения добавляют интеграционные проверки переключения темы, состава UI и добавления товара с обновлением badge/count и total.
 - **Concepts explained:** `renderWithProviders` обеспечивает Context для теста без повторного Provider в App; `getAllByRole("article")` соответствует семантическим article-карточкам ProductCard.
 - **TODO:** Проверки: App tests — 3/3 passed; Oxlint и `tsc --noEmit` прошли. `beforeEach` сбрасывает products/cart stores, localStorage и `data-theme`; прямое DOM-обращение используется только тестом для очистки атрибута темы, не в runtime-компонентах.
+
+## 2026-12-30 — E2E scenarios and navigation interpretation
+
+- **Did:** Проверены четыре Playwright-сценария: добавление товара, изменение quantity, persistence после reload и переключение темы. В сценариях, использующих название товара, добавлена проверка, что title не пустой.
+- **Options considered:** Для формулировки Task 3 «persists across navigation» рассмотрены отдельный переход между маршрутами и текущая одностраничная композиция без роутера. Task 3 не требует добавления маршрутизации; `Header`, `ProductsList` и `CartFlyout` смонтированы в корневом `App`.
+- **Decision & justification:** «В одностраничном приложении navigation трактуется как persistence после reload и сохранение `CartFlyout` в корневой композиции во время работы приложения. Отдельного in-app перехода между страницами нет, поэтому E2E не проверяет переход между маршрутами. Если в Task 4 появится роутинг (например, детальные страницы товаров), E2E-сценарий навигации будет добавлен».
+- **Concepts explained:** Feature 7 (persistence across reloads) проверяется напрямую сценарием `Persist across reload`. Features 4/9 покрыты частично: persistence после reload и корневое размещение flyout, но без отдельного теста смены маршрута.
+- **TODO:** E2E запущены против built app: 4/4 passed. При появлении маршрутизации добавить сценарий, который меняет маршрут и проверяет сохранность корзины.
