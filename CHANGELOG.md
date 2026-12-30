@@ -46,7 +46,7 @@
 - **Options considered:** Показывать count только в шапке или также в flyout; для selector subscriptions — отдельные значения либо новый объект из объединённого селектора. Критерии: Feature 4 должен показывать count и totals; частичные обновления должны ограничивать перерендеры компонентами, которым изменившиеся данные нужны. Чтение: `docs/TASK.md` → Features 3–4; `docs/state-management.md` → Zustand Path, selective subscriptions/selectors.
 - **Decision & justification:** «`CartFlyout` будет показывать count в заголовке (`Cart (N item(s))`) и total внизу. `CartBadge` в шапке дублирует count. Плюрализация — через тернарник `count === 1 ? 'item' : 'items'`».
 - **Concepts explained:** Три отдельные Zustand-подписки на `items`, `selectTotal` и `selectCount` не создают `Object.is`-ловушки: `items` сохраняет ссылку между неизменёнными состояниями, total/count — примитивные числа. Избегать объединённого selector, возвращающего новый объект, если не используется shallow-сравнение.
-- **TODO:** `CartBadge`, `ProductCard` и `CartFlyout` реализованы и протестированы — см. одноимённые записи; остаются `ProductsList` и проверка частичных перерендеров.
+- **TODO:** `Header`, `ProductsList`, `ProductCard` и `CartFlyout` собраны и покрыты компонентными/интеграционными тестами — см. `App integration tests`; UI-план выполнен.
 
 ## 2026-12-25 — Products store shape
 
@@ -135,3 +135,11 @@
 - **Decision & justification:** Реализацию выполнил студент согласно записанному UI-плану. Видимые символы `+` и `−` включены в accessible names; количество 1 при уменьшении удаляет товар, а количество 2 уменьшается до 1.
 - **Concepts explained:** Отдельные селекторы на стабильную ссылку массива и числовые примитивы избегают нестабильного результата; доступное имя включает видимую подпись для Label in Name.
 - **TODO:** Проверки после обновления: CartFlyout tests — 7/7 passed; Oxlint и `tsc --noEmit` прошли без замечаний. Реализация CartFlyout завершена.
+
+## 2026-12-30 — App integration tests
+
+- **Did:** App собирает `Header`, `ProductsList` внутри `<main>` и `CartFlyout` снаружи `<main>`; `ThemeProvider` остаётся в entry point. Интеграционные тесты используют `renderWithProviders` и локальные `mockProducts`, проверяют композицию и путь добавления товара до обновления badge и flyout.
+- **Options considered:** Архитектура App не менялась; тесты проверяют ранее выбранную композицию. Для fixture использованы локальные mock-товары вместо `products.json`, для Provider — общий test helper. Критерии: изолируемость тестов и проверка взаимодействия компонентов без зависимости от production fixture.
+- **Decision & justification:** App был реализован ранее; текущие изменения добавляют интеграционные проверки переключения темы, состава UI и добавления товара с обновлением badge/count и total.
+- **Concepts explained:** `renderWithProviders` обеспечивает Context для теста без повторного Provider в App; `getAllByRole("article")` соответствует семантическим article-карточкам ProductCard.
+- **TODO:** Проверки: App tests — 3/3 passed; Oxlint и `tsc --noEmit` прошли. `beforeEach` сбрасывает products/cart stores, localStorage и `data-theme`; прямое DOM-обращение используется только тестом для очистки атрибута темы, не в runtime-компонентах.
