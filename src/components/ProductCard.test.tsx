@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+
 import { ProductCard } from './ProductCard';
 import { useCartStore } from '../cart/useCartStore';
 import type { Product } from '../products/useProductsStore';

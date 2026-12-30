@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+
 import { App } from './App';
 import { renderWithProviders, screen } from './test-utils';
 

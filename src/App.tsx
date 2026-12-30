@@ -1,3 +1,4 @@
+import { CartFlyout } from './components/CartFlyout';
 import { Header } from './components/Header';
 import { ProductsList } from './components/ProductsList';
 
@@ -16,6 +17,7 @@ export function App() {
       <main>
         <ProductsList />
       </main>
+      <CartFlyout />
     </>
   );
 }

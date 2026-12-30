@@ -1,5 +1,5 @@
 import { render, screen, act } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+
 import { CartBadge } from './CartBadge';
 import { useCartStore } from '../cart/useCartStore';
 
